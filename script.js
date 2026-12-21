@@ -83,22 +83,44 @@
   /* ---------- Stav a ukládání ---------- */
   const KEY = 'tajny-jezisek-2026';
   const MIN_PEOPLE = 3;
-  const MAX_NAME = 30;
+  const MAX_NAME = 80;
+  let damaged = false; // uložená data nešla (celá) načíst
   let state = load();
+
+  // Sjednotí zápis: neviditelné znaky pryč, háčky a čárky v jednotné podobě, jednoduché mezery.
+  function cleanName(text) {
+    const name = text.normalize('NFC')
+      .replace(/[\u00ad\u200b\u200c\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g, '')
+      .replace(/\s+/g, ' ').trim();
+    return /[\p{L}\p{N}\p{P}\p{S}]/u.test(name) ? name : '';
+  }
+  function nameKey(name) { return name.toLocaleLowerCase('cs'); }
 
   function load() {
     const clean = { people: [], exceptions: [], draw: null };
     try {
-      const raw = JSON.parse(localStorage.getItem(KEY));
+      const text = localStorage.getItem(KEY);
+      if (text === null) return clean;
+      damaged = true; // platí, dokud se nepotvrdí opak
+      const raw = JSON.parse(text);
       if (!raw || !Array.isArray(raw.people)) return clean;
-      clean.people = raw.people.filter(p => p && typeof p.id === 'string' && typeof p.name === 'string');
-      const ids = new Set(clean.people.map(p => p.id));
+      const ids = new Set(), taken = new Set();
+      raw.people.forEach(p => {
+        if (!p || typeof p.id !== 'string' || typeof p.name !== 'string') return;
+        const name = cleanName(p.name);
+        if (!name || ids.has(p.id) || taken.has(nameKey(name))) return;
+        ids.add(p.id);
+        taken.add(nameKey(name));
+        clean.people.push({ id: p.id, name });
+      });
+      damaged = clean.people.length !== raw.people.length;
       if (Array.isArray(raw.exceptions)) {
-        clean.exceptions = raw.exceptions.filter(e => e && ids.has(e.from) && ids.has(e.to));
+        clean.exceptions = raw.exceptions.filter(e => e && e.from !== e.to && ids.has(e.from) && ids.has(e.to));
       }
       const pairs = raw.draw && raw.draw.pairs;
-      if (pairs && ids.size && [...ids].every(id => ids.has(pairs[id]))) {
-        clean.draw = { pairs, opened: (raw.draw.opened || []).filter(id => ids.has(id)) };
+      if (pairs && ids.size >= MIN_PEOPLE && [...ids].every(id => ids.has(pairs[id]) && pairs[id] !== id) &&
+          new Set([...ids].map(id => pairs[id])).size === ids.size) {
+        clean.draw = { pairs, opened: Array.isArray(raw.draw.opened) ? raw.draw.opened.filter(id => ids.has(id)) : [] };
       }
     } catch (err) { /* poškozená nebo nedostupná data: začneme s prázdným seznamem */ }
     return clean;
@@ -346,14 +368,14 @@
   $('person-form').addEventListener('submit', event => {
     event.preventDefault();
     const input = $('person-name');
-    const names = input.value.split(/[,;\n]/).map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    const names = input.value.split(/[,;\n]/).map(cleanName).filter(Boolean);
     const msg = $('person-msg');
     if (!names.length) { msg.textContent = 'Napiš aspoň jedno jméno.'; input.focus(); return; }
 
-    const taken = new Set(state.people.map(p => p.name.toLocaleLowerCase('cs')));
+    const taken = new Set(state.people.map(p => nameKey(p.name)));
     const fresh = [], rejected = [], problems = new Set();
     for (const name of names) {
-      const key = name.toLocaleLowerCase('cs');
+      const key = nameKey(name);
       let problem = '';
       if (name.length > MAX_NAME) problem = `Jméno může mít nejvýš ${MAX_NAME} znaků.`;
       else if (taken.has(key)) problem = `${name} už v seznamu je. Odliš jména třeba příjmením.`;
@@ -593,5 +615,6 @@
   tick();
   renderAll();
   checkExceptions();
+  if (damaged) $('person-msg').textContent = 'Uložený seznam byl poškozený. Zkontroluj účastníky a výjimky, případně je zadej znovu.';
   startSnow();
 })();

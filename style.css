@@ -21,12 +21,13 @@ body {
   font: 1.0625rem/1.55 var(--body);
 }
 .wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
+h2, p, .btn { overflow-wrap: anywhere; }
 h1, h2 { font-family: var(--display); line-height: 1.1; text-wrap: balance; }
 h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
 ul { list-style: none; padding: 0; }
 :focus-visible { outline: 3px solid #2f6fe0; outline-offset: 3px; border-radius: 4px; }
 .hero :focus-visible, .stage :focus-visible { outline-color: var(--amber); }
-h2:focus { outline: none; }
+h2:focus:not(:focus-visible) { outline: none; }
 .skip {
   position: absolute; left: 1rem; top: -4rem; z-index: 5;
   background: var(--paper); color: var(--ink); padding: .6rem 1rem; border-radius: 6px;
@@ -187,7 +188,8 @@ input[type=text], select {
   border-radius: 50%; background: var(--red);
 }
 .tag:hover { background: #ffe7b5; }
-.tag:focus-visible { outline: none; background: var(--amber); }
+/* Obrys by ořízl clip-path, proto je rámeček uvnitř štítku. */
+.tag:focus-visible { outline: none; background: var(--amber); box-shadow: inset 0 0 0 4px var(--ink); }
 .tag small { display: block; margin-top: .2rem; font: 400 1rem var(--body); color: var(--muted); }
 .tag.opened { background: #f0c8cd; }
 .tag.opened:hover { background: #ffe7b5; }
@@ -196,6 +198,8 @@ input[type=text], select {
 .center, .centered h2 { text-align: center; }
 #view-gift > p { margin-inline: auto; }
 .actions { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin-top: 1.6rem; }
+/* Dlouhé jméno se v tlačítku zalomí. */
+#open-gift { max-width: 100%; white-space: normal; line-height: 1.25; }
 .gift { width: min(260px, 70%); overflow: visible; }
 .lid { transform-origin: 236px 100px; }
 .gift.opening .lid { animation: lid .8s cubic-bezier(.3, .1, .3, 1) forwards; }
