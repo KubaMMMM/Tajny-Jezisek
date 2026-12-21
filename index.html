@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tajný Ježíšek 2026</title>
+  <meta name="description" content="Losování vánočních dárků: přidej účastníky, nastav výjimky a nech každého tajně zjistit, koho obdaruje.">
+  <meta name="theme-color" content="#101b3f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎁%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#ucastnici">Přeskočit k losování</a>
+
+  <header class="hero">
+    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+    <svg class="comet" viewBox="0 0 420 240" aria-hidden="true">
+      <defs>
+        <linearGradient id="tail" x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffc557" stop-opacity="0"/>
+          <stop offset="1" stop-color="#ffc557" stop-opacity=".85"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#tail)" d="M92 158C180 128 290 70 410 6 320 92 220 150 104 186Z"/>
+      <path fill="url(#tail)" opacity=".6" d="M84 150C160 100 240 50 330 4 262 76 190 130 100 176Z"/>
+      <path fill="#ffdc92" d="M84 112l12 38 38-13-24 32 33 23-40 1 0 40-24-32-38 13 23-33-33-23 40-1z"/>
+    </svg>
+
+    <div class="wrap hero-text">
+      <h1>Tajný Ježíšek</h1>
+      <p class="lead">Každý obdaruje jednoho a nikdo neví, kdo koho. Sejdeme se u stromečku 24. prosince 2026 v 18:00.</p>
+      <div class="countdown" id="countdown" role="timer" aria-label="Odpočet do Štědrého dne 24. 12. 2026, 18:00">
+        <div><b id="cd-d">–</b><span id="cd-dl">dní</span></div>
+        <div><b id="cd-h">–</b><span id="cd-hl">hodin</span></div>
+        <div><b id="cd-m">–</b><span id="cd-ml">minut</span></div>
+        <div><b id="cd-s">–</b><span id="cd-sl">sekund</span></div>
+      </div>
+      <p class="arrived" id="arrived" hidden>Zvoneček zazvonil. Ježíšek už tu byl!</p>
+    </div>
+
+    <svg class="village" id="village" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path fill="#3a4480" d="M0 250C150 170 270 215 400 235S640 130 800 190s240 60 380 0 200-30 260 0v270H0z"/>
+      <path fill="#2b3568" d="M0 330c140-70 260-60 420-20s250-60 420-40 220 50 340 10 190-20 260 10v170H0z"/>
+      <g id="trees"></g>
+      <g id="houses"></g>
+      <path class="snow-back" d="M0 392c180-26 330 8 520 4s300-18 470-6 300 8 450-14v90H0z"/>
+      <path class="snow-front" d="M0 432c220-34 420 2 700-8s480-26 740 6v36H0z"/>
+    </svg>
+  </header>
+
+  <main class="wrap">
+    <p class="caption" id="village-caption"></p>
+
+    <div class="setup">
+      <section id="ucastnici" aria-labelledby="h-people">
+        <h2 id="h-people"><span class="num">1</span>Kdo se zapojí</h2>
+        <p class="hint">Stačí křestní jména. Víc jmen najednou odděl čárkou.</p>
+        <form id="person-form" class="row" autocomplete="off" novalidate>
+          <label class="grow">Jméno účastníka
+            <input id="person-name" type="text" maxlength="300" placeholder="Např. Anežka, Vojta">
+          </label>
+          <button class="btn" type="submit">Přidat</button>
+        </form>
+        <p class="msg" id="person-msg" role="status"></p>
+        <ul class="people" id="people"></ul>
+        <p class="empty" id="people-empty">Zatím tu nikdo není. K losování jsou potřeba aspoň tři lidé.</p>
+        <button class="link" id="clear-all" type="button" hidden>Smazat celý seznam</button>
+      </section>
+
+      <section aria-labelledby="h-ex">
+        <h2 id="h-ex"><span class="num">2</span>Kdo koho nesmí vylosovat</h2>
+        <p class="hint">Třeba partneři, kteří si dárky dávají i tak. Tenhle krok můžeš vynechat.</p>
+        <form id="ex-form" novalidate>
+          <div class="row">
+            <label class="grow">Kdo
+              <select id="ex-from"></select>
+            </label>
+            <label class="grow">nesmí vylosovat
+              <select id="ex-to"></select>
+            </label>
+          </div>
+          <div class="row between">
+            <label class="check"><input type="checkbox" id="ex-both" checked> Platí i obráceně</label>
+            <button class="btn" type="submit">Přidat výjimku</button>
+          </div>
+        </form>
+        <p class="msg" id="ex-msg" role="status"></p>
+        <ul class="exceptions" id="exceptions"></ul>
+        <p class="empty" id="ex-empty">Žádné výjimky. Každý může vylosovat kohokoli kromě sebe.</p>
+      </section>
+    </div>
+
+    <section class="stage" id="losovani" aria-labelledby="h-draw">
+      <div class="stage-draw" id="stage-draw">
+        <h2 id="h-draw"><span class="num">3</span>Losování</h2>
+        <p id="draw-info"></p>
+        <button class="btn gold big" id="draw-btn" type="button">Vylosovat dvojice</button>
+        <p class="msg light" id="draw-msg" role="alert"></p>
+      </div>
+
+      <div id="stage-reveal" hidden>
+        <h2 id="h-reveal" tabindex="-1"><span class="num">4</span><span id="reveal-title"></span></h2>
+
+        <div id="view-pick">
+          <p id="pick-info" role="status"></p>
+          <ul class="tags" id="tags"></ul>
+          <button class="link light" id="redraw" type="button">Zrušit výsledek a losovat znovu</button>
+        </div>
+
+        <div id="view-gift" class="center" hidden>
+          <p id="gift-info"></p>
+          <svg class="gift" id="gift" viewBox="0 0 260 240" aria-hidden="true">
+            <path fill="#0b132e" opacity=".25" d="M24 222h212l-14 12H38z"/>
+            <path fill="#e9eff8" d="M36 98h188v126H36z"/>
+            <path fill="#c9d5e8" d="M36 98h188v16H36z"/>
+            <path fill="#ffc557" d="M114 98h32v126h-32z"/>
+            <path fill="#e0a02f" d="M114 98h32v16h-32z"/>
+            <g class="lid">
+              <path fill="#fff" d="M24 66h212v36H24z"/>
+              <path fill="#ffc557" d="M112 66h36v36h-36z"/>
+              <path fill="#ffc557" d="M130 64C98 66 62 52 70 28s52 6 60 36z"/>
+              <path fill="#ffd98c" d="M130 64c32 2 68-12 60-36s-52 6-60 36z"/>
+              <path fill="#e0a02f" d="M118 52h24v18h-24z"/>
+            </g>
+          </svg>
+          <div class="actions">
+            <button class="btn gold big" id="open-gift" type="button"></button>
+            <button class="btn ghost" id="back" type="button">To nejsem já</button>
+          </div>
+        </div>
+
+        <div id="view-result" class="center" hidden>
+          <article class="card">
+            <p id="card-who"></p>
+            <p class="card-name" id="card-name"></p>
+            <p class="card-note">Nikomu to neprozraď. Až si to zapamatuješ, výsledek skryj.</p>
+            <textarea id="card-text" readonly rows="3" aria-label="Vzkaz ke zkopírování" hidden></textarea>
+          </article>
+          <div class="actions">
+            <button class="btn gold big" id="hide" type="button">Skrýt a předat dál</button>
+            <button class="btn ghost" id="copy" type="button">Zkopírovat vzkaz</button>
+          </div>
+          <p class="msg light" id="copy-msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rules" aria-labelledby="h-rules">
+      <h2 id="h-rules">Pravidla výměny dárků</h2>
+      <div class="rules-text">
+        <p><strong>Jeden dárek, jeden člověk.</strong> Každý si vylosuje právě jedno jméno a připraví dárek jen pro něj. Na oplátku dostane taky jeden, od někoho, koho do poslední chvíle nezná.</p>
+        <p><strong>Domluvte si částku předem.</strong> Rozumný strop je třeba 400 Kč. Vlastnoruční výrobek, upečené cukroví nebo pozvání na výlet se počítají stejně jako věc z obchodu.</p>
+        <p><strong>Mlčení je zlato.</strong> Vylosované jméno neprozrazuj ani dotyčnému, ani ostatním. Dárek zabal, napiš na něj jméno obdarovaného, a svoje vynech. Pod stromeček ho polož nenápadně, na Štědrý den nejpozději v 18:00.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Autor: Jakub Macek, 2026</p>
+      <p>Vytvořeno s pomocí AI: Claude Opus 5.5 v Claude Code. Počet promptů: přibližně 1</p>
+    </div>
+  </footer>
+
+  <dialog id="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+    <form method="dialog">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-text"></p>
+      <div class="actions">
+        <button class="btn quiet" value="ne">Nechat, jak to je</button>
+        <button class="btn" value="ano" id="dialog-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p class="noscript">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
+  <script src="script.js"></script>
+</body>
+</html>
