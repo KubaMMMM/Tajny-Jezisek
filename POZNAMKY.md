@@ -3,13 +3,17 @@
 - **Autor:** Jakub Macek
 - **AI nástroj:** Claude Code (desktopová aplikace)
 - **AI model:** Claude Opus 5.5 (`claude-opus-5-5`)
-- **Počet promptů:** 1 (při dalších úpravách číslo zvyš tady i v patičce `index.html`)
+- **Počet promptů:** přibližně 3 (při dalších úpravách číslo zvyš tady i v patičce `index.html`)
 
 ## Přehled promptů
 
 | č. | Co prompt řešil | Verze |
 |----|-----------------|-------|
 | 1 | Kompletní zadání aplikace, celé znění je níže | `v1` |
+| 2 | Nahrání projektu do veřejného repozitáře na GitHubu | beze změny aplikace |
+| 3 | Kontrola celého zadání a úprava počtu promptů | commit po `v1` |
+
+Krátké dotazy, například kde jsou soubory uložené, v počtu nejsou.
 
 ## První prompt
 
